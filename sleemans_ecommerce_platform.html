@@ -1,0 +1,766 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #38BDF8;
+    --sky-dark: #0284C7;
+    --sky-light: #E0F2FE;
+    --orange: #F97316;
+    --orange-dark: #EA580C;
+    --orange-light: #FFF7ED;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --surface: #F8FAFC;
+    --white: #FFFFFF;
+    --border: rgba(15,23,42,0.1);
+    --cart-width: 340px;
+    --nav-h: 64px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--ink); overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h);
+    background: var(--ink); z-index: 100;
+    display: flex; align-items: center; padding: 0 1.5rem; gap: 1rem;
+    border-bottom: 3px solid var(--orange);
+  }
+  .logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+  .logo-icon {
+    width: 38px; height: 38px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--sky) 0%, var(--orange) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; color: white;
+  }
+  .logo-text { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; color: white; line-height: 1.1; }
+  .logo-sub { font-size: 10px; font-weight: 400; color: var(--sky); letter-spacing: 0.08em; display: block; }
+  .nav-links { display: flex; gap: 0; margin-left: auto; }
+  .nav-link {
+    color: rgba(255,255,255,0.75); font-size: 14px; font-weight: 500;
+    padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer;
+    transition: color 0.15s, background 0.15s; white-space: nowrap;
+  }
+  .nav-link:hover { color: white; background: rgba(255,255,255,0.08); }
+  .nav-link.active { color: var(--sky); }
+  .cart-btn {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--orange); color: white; border: none;
+    padding: 0.45rem 1rem; border-radius: 8px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px;
+    transition: background 0.15s; white-space: nowrap;
+  }
+  .cart-btn:hover { background: var(--orange-dark); }
+  .cart-badge {
+    background: white; color: var(--orange-dark); border-radius: 50%;
+    width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .hamburger { display: none; background: none; border: none; cursor: pointer; color: white; padding: 0.25rem; }
+
+  /* PHONE LOGIN BAR */
+  .phone-bar {
+    margin-top: var(--nav-h);
+    background: var(--sky-light); border-bottom: 1px solid var(--sky);
+    padding: 0.6rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  }
+  .phone-bar label { font-size: 13px; font-weight: 500; color: var(--sky-dark); white-space: nowrap; }
+  .phone-input {
+    border: 1.5px solid var(--sky); border-radius: 8px; padding: 0.4rem 0.75rem;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; background: white;
+    width: 180px; outline: none; color: var(--ink);
+  }
+  .phone-input:focus { border-color: var(--sky-dark); }
+  .phone-btn {
+    background: var(--sky-dark); color: white; border: none;
+    padding: 0.45rem 1rem; border-radius: 8px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    transition: background 0.15s;
+  }
+  .phone-btn:hover { background: #0369A1; }
+  .member-badge {
+    display: none; align-items: center; gap: 0.4rem;
+    background: var(--sky-dark); color: white; padding: 0.3rem 0.75rem;
+    border-radius: 20px; font-size: 12px; font-weight: 500;
+  }
+  .member-badge.show { display: flex; }
+  .member-dot { width: 7px; height: 7px; border-radius: 50%; background: #86EFAC; }
+
+  /* LAYOUT */
+  .layout { display: flex; min-height: calc(100vh - var(--nav-h) - 46px); }
+  .main-content { flex: 1; min-width: 0; padding: 1.5rem; }
+
+  /* BANNER */
+  .banner {
+    background: var(--ink); color: white; border-radius: 14px;
+    overflow: hidden; margin-bottom: 1.5rem; position: relative; height: 180px;
+  }
+  .banner-slides { display: flex; transition: transform 0.6s cubic-bezier(0.4,0,0.2,1); height: 100%; }
+  .banner-slide {
+    min-width: 100%; height: 100%; display: flex; align-items: center;
+    padding: 2rem; gap: 1.5rem;
+  }
+  .slide-0 { background: linear-gradient(120deg, #0F172A 60%, #0284C7 100%); }
+  .slide-1 { background: linear-gradient(120deg, #0F172A 60%, #EA580C 100%); }
+  .slide-2 { background: linear-gradient(120deg, #0F172A 60%, #0891B2 100%); }
+  .slide-icon { font-size: 56px; flex-shrink: 0; }
+  .slide-tag {
+    font-size: 10px; letter-spacing: 0.15em; font-weight: 500;
+    color: var(--sky); text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  .slide-title { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 700; line-height: 1; }
+  .slide-sub { font-size: 14px; color: rgba(255,255,255,0.7); margin-top: 0.4rem; }
+  .slide-cta {
+    margin-top: 0.75rem; display: inline-block; background: var(--orange);
+    color: white; padding: 0.4rem 1rem; border-radius: 6px; font-size: 13px;
+    font-weight: 500; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif;
+  }
+  .banner-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); cursor: pointer; transition: background 0.2s; }
+  .dot.active { background: var(--orange); }
+
+  /* CTA CARDS */
+  .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  .cta-card {
+    border-radius: 12px; padding: 1.25rem; cursor: pointer; position: relative; overflow: hidden;
+    transition: transform 0.15s; border: 2px solid transparent;
+  }
+  .cta-card:hover { transform: translateY(-2px); }
+  .cta-card.gas { background: linear-gradient(135deg, #FFF7ED, #FFEDD5); border-color: var(--orange); }
+  .cta-card.pool { background: linear-gradient(135deg, #E0F2FE, #BAE6FD); border-color: var(--sky); }
+  .cta-label { font-size: 10px; letter-spacing: 0.1em; font-weight: 500; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .gas .cta-label { color: var(--orange-dark); }
+  .pool .cta-label { color: var(--sky-dark); }
+  .cta-title { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; }
+  .gas .cta-title { color: var(--orange-dark); }
+  .pool .cta-title { color: var(--sky-dark); }
+  .cta-sub { font-size: 12px; color: var(--muted); margin-top: 0.25rem; }
+  .cta-arr { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 28px; opacity: 0.3; }
+
+  /* SECTION */
+  .section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
+  .section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; }
+  .section-count { font-size: 13px; color: var(--muted); }
+
+  /* PRODUCT GRID */
+  .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+  .product-card {
+    background: white; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border); transition: box-shadow 0.15s;
+  }
+  .product-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .product-img {
+    height: 110px; display: flex; align-items: center; justify-content: center;
+    font-size: 48px; position: relative;
+  }
+  .product-img.gas-bg { background: linear-gradient(135deg, #FFF7ED, #FFEDD5); }
+  .product-img.pool-bg { background: linear-gradient(135deg, #E0F2FE, #BAE6FD); }
+  .product-body { padding: 0.75rem; }
+  .product-name { font-size: 13px; font-weight: 500; line-height: 1.3; margin-bottom: 0.25rem; }
+  .product-sku { font-size: 10px; color: var(--muted); margin-bottom: 0.5rem; }
+  .price-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .price-standard { font-size: 16px; font-weight: 500; color: var(--ink); }
+  .price-special {
+    font-size: 14px; font-weight: 500; color: white;
+    background: var(--sky-dark); padding: 0.1rem 0.5rem; border-radius: 20px;
+  }
+  .price-label { font-size: 9px; color: var(--sky-dark); font-weight: 500; display: block; margin-top: 1px; }
+  .add-btn {
+    background: var(--orange); color: white; border: none; border-radius: 6px;
+    padding: 0.3rem 0.6rem; font-size: 12px; font-weight: 500;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .add-btn:hover { background: var(--orange-dark); }
+  .add-btn:active { transform: scale(0.95); }
+
+  /* SIDEBAR CART */
+  .sidebar-cart {
+    width: var(--cart-width); flex-shrink: 0;
+    background: white; border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h) - 46px);
+    overflow-y: auto;
+  }
+  .cart-header {
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cart-title { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; }
+  .cart-empty { padding: 2rem; text-align: center; color: var(--muted); font-size: 14px; }
+  .cart-items { flex: 1; padding: 0.75rem 1rem; overflow-y: auto; }
+  .cart-item { display: flex; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .cart-item-icon { font-size: 24px; flex-shrink: 0; }
+  .cart-item-name { font-size: 13px; font-weight: 500; line-height: 1.3; }
+  .cart-item-price { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .cart-item-qty { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; }
+  .qty-btn {
+    width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border);
+    background: white; cursor: pointer; font-size: 14px; display: flex;
+    align-items: center; justify-content: center; color: var(--ink);
+  }
+  .qty-num { font-size: 13px; font-weight: 500; min-width: 18px; text-align: center; }
+  .cart-item-total { margin-left: auto; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .remove-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 16px; padding: 0; line-height: 1; margin-left: 0.25rem; }
+  .cart-footer { padding: 1rem 1.25rem; border-top: 1px solid var(--border); }
+  .cart-subtotal { display: flex; justify-content: space-between; margin-bottom: 0.75rem; }
+  .cart-subtotal span { font-size: 14px; }
+  .cart-subtotal strong { font-size: 18px; font-weight: 700; }
+  .delivery-info {
+    background: var(--sky-light); border-radius: 8px; padding: 0.6rem 0.75rem;
+    font-size: 12px; color: var(--sky-dark); margin-bottom: 0.75rem; line-height: 1.5;
+  }
+  .checkout-btn {
+    width: 100%; background: var(--orange); color: white; border: none;
+    padding: 0.75rem; border-radius: 10px; font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .checkout-btn:hover { background: var(--orange-dark); }
+
+  /* MOBILE DRAWER */
+  .cart-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200;
+  }
+  .cart-drawer {
+    position: fixed; right: 0; top: 0; bottom: 0; width: min(360px, 92vw);
+    background: white; z-index: 201; transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    display: flex; flex-direction: column;
+  }
+  .cart-drawer.open { transform: translateX(0); }
+  .cart-overlay.open { display: block; }
+  .drawer-close { background: none; border: none; cursor: pointer; font-size: 22px; color: var(--muted); padding: 0; }
+
+  /* CHECKOUT MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300;
+    align-items: center; justify-content: center; padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white; border-radius: 16px; padding: 1.5rem;
+    width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal-title { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 700; margin-bottom: 1.25rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-label { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 0.35rem; display: block; }
+  .form-input {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 0.5rem 0.75rem; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    outline: none; color: var(--ink); background: white;
+  }
+  .form-input:focus { border-color: var(--sky); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .order-type-pills { display: flex; gap: 0.5rem; }
+  .pill {
+    flex: 1; padding: 0.5rem; border-radius: 8px; border: 1.5px solid var(--border);
+    text-align: center; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s;
+  }
+  .pill.active { border-color: var(--sky-dark); background: var(--sky-light); color: var(--sky-dark); }
+  .order-summary { background: var(--surface); border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+  .order-row { display: flex; justify-content: space-between; font-size: 13px; padding: 0.25rem 0; }
+  .order-row.total { font-weight: 700; font-size: 16px; border-top: 1px solid var(--border); margin-top: 0.5rem; padding-top: 0.5rem; }
+  .submit-btn {
+    width: 100%; background: var(--orange); color: white; border: none;
+    padding: 0.85rem; border-radius: 10px; font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px; font-weight: 700; cursor: pointer; transition: background 0.15s;
+  }
+  .submit-btn:hover { background: var(--orange-dark); }
+
+  /* SUCCESS */
+  .success-state { text-align: center; padding: 2rem; }
+  .success-icon { font-size: 56px; margin-bottom: 1rem; }
+  .success-title { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; margin-bottom: 0.5rem; }
+  .success-sub { font-size: 14px; color: var(--muted); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--ink); color: white; padding: 0.6rem 1.25rem; border-radius: 30px;
+    font-size: 13px; z-index: 500; transition: transform 0.3s; white-space: nowrap;
+    border-left: 4px solid var(--orange);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 860px) {
+    .sidebar-cart { display: none; }
+    .nav-links { display: none; }
+    .hamburger { display: block; margin-left: auto; }
+    .product-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1100px) {
+    .product-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 500px) {
+    .cta-grid { grid-template-columns: 1fr 1fr; }
+    .slide-title { font-size: 26px; }
+    .slide-icon { font-size: 40px; }
+    .product-grid { grid-template-columns: 1fr 1fr; }
+    .main-content { padding: 1rem; }
+    .phone-bar { padding: 0.5rem 1rem; }
+  }
+</style>
+
+<h2 class="sr-only">Sleemans Group e-commerce platform — gas, pool, and spa product storefront</h2>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-icon">SG</div>
+    <div class="logo-text">Sleemans<span class="logo-sub">Group · Swindon</span></div>
+  </a>
+  <div class="nav-links">
+    <span class="nav-link active" onclick="scrollTo(0,0)">Home</span>
+    <span class="nav-link" onclick="filterCategory('gas')">Gas</span>
+    <span class="nav-link" onclick="filterCategory('pool')">Pool & Spa</span>
+    <span class="nav-link" onclick="openModal()">Checkout</span>
+  </div>
+  <button class="cart-btn" onclick="toggleDrawer()">
+    🛒 Cart <span class="cart-badge" id="cartBadge">0</span>
+  </button>
+  <button class="hamburger" onclick="toggleDrawer()">☰</button>
+</nav>
+
+<!-- PHONE LOGIN BAR -->
+<div class="phone-bar">
+  <label>Member login:</label>
+  <input class="phone-input" type="tel" id="phoneInput" placeholder="e.g. 07700 900123" maxlength="15">
+  <button class="phone-btn" onclick="handlePhoneLogin()">Check Prices</button>
+  <div class="member-badge" id="memberBadge">
+    <span class="member-dot"></span>
+    <span id="memberName">Member Prices Active</span>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <div class="main-content">
+
+    <!-- ANIMATED BANNER -->
+    <div class="banner" id="banner">
+      <div class="banner-slides" id="slides">
+        <div class="banner-slide slide-0">
+          <div class="slide-icon">🔥</div>
+          <div>
+            <div class="slide-tag">Summer Deal</div>
+            <div class="slide-title">PATIO GAS<br>BUNDLES</div>
+            <div class="slide-sub">Save up to 15% on BBQ & heater cylinders</div>
+            <button class="slide-cta" onclick="filterCategory('gas')">Shop Gas →</button>
+          </div>
+        </div>
+        <div class="banner-slide slide-1">
+          <div class="slide-icon">🏊</div>
+          <div>
+            <div class="slide-tag">Pool Season</div>
+            <div class="slide-title">POOL &<br>SPA DEALS</div>
+            <div class="slide-sub">Keep your water crystal clear all season</div>
+            <button class="slide-cta" onclick="filterCategory('pool')">Shop Pool →</button>
+          </div>
+        </div>
+        <div class="banner-slide slide-2">
+          <div class="slide-icon">🚚</div>
+          <div>
+            <div class="slide-tag">Free Local Delivery</div>
+            <div class="slide-title">SWINDON<br>& BEYOND</div>
+            <div class="slide-sub">Free delivery within 10 miles of SN3 4PN</div>
+            <button class="slide-cta" onclick="openModal()">Order Now →</button>
+          </div>
+        </div>
+      </div>
+      <div class="banner-dots" id="dots"></div>
+    </div>
+
+    <!-- CTA CARDS -->
+    <div class="cta-grid">
+      <div class="cta-card gas" onclick="filterCategory('gas')">
+        <div class="cta-label">Cylinders & Bottles</div>
+        <div class="cta-title">GAS</div>
+        <div class="cta-sub">Calor, Patio & Welding</div>
+        <div class="cta-arr">🔶</div>
+      </div>
+      <div class="cta-card pool" onclick="filterCategory('pool')">
+        <div class="cta-label">Chemicals & Equipment</div>
+        <div class="cta-title">POOL & SPA</div>
+        <div class="cta-sub">Chlorine, pH & More</div>
+        <div class="cta-arr">🔷</div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="section-header">
+      <div class="section-title" id="sectionTitle">All Products</div>
+      <div class="section-count" id="sectionCount">8 items</div>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+
+  </div>
+
+  <!-- DESKTOP SIDEBAR CART -->
+  <div class="sidebar-cart">
+    <div class="cart-header">
+      <span class="cart-title">Your Cart</span>
+      <span style="font-size:12px;color:var(--muted)" id="sideItemCount">0 items</span>
+    </div>
+    <div id="sideCartBody">
+      <div class="cart-empty">Your cart is empty.<br>Add some products!</div>
+    </div>
+    <div class="cart-footer" id="sideCartFooter" style="display:none">
+      <div class="cart-subtotal">
+        <span>Total</span>
+        <strong id="sideTotal">£0.00</strong>
+      </div>
+      <div class="delivery-info" id="deliveryInfo">📍 Next delivery: checking postcode...</div>
+      <button class="checkout-btn" onclick="openModal()">CHECKOUT →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleDrawer()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <span class="cart-title">Your Cart</span>
+    <button class="drawer-close" onclick="toggleDrawer()">✕</button>
+  </div>
+  <div id="drawerCartBody" style="flex:1;overflow-y:auto;padding:0.75rem 1rem">
+    <div class="cart-empty">Your cart is empty.</div>
+  </div>
+  <div class="cart-footer" id="drawerCartFooter" style="display:none">
+    <div class="cart-subtotal">
+      <span>Total</span>
+      <strong id="drawerTotal">£0.00</strong>
+    </div>
+    <div class="delivery-info" id="drawerDeliveryInfo">📍 Enter your postcode at checkout.</div>
+    <button class="checkout-btn" onclick="toggleDrawer();openModal()">CHECKOUT →</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="checkoutModal">
+    <div id="checkoutForm">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+        <div class="modal-title" style="margin:0">Checkout</div>
+        <button onclick="closeModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Order Type</label>
+        <div class="order-type-pills">
+          <div class="pill active" id="pillDelivery" onclick="setOrderType('Delivery')">🚚 Delivery</div>
+          <div class="pill" id="pillCollection" onclick="setOrderType('Collection')">🏪 Collection</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" id="fname" placeholder="John">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" id="lname" placeholder="Smith">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="form-input" id="checkoutPhone" placeholder="07700 900123" type="tel">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Address</label>
+        <input class="form-input" id="address" placeholder="123 High Street">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Town</label>
+          <input class="form-input" id="town" placeholder="Swindon">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Postcode</label>
+          <input class="form-input" id="postcode" placeholder="SN1 1AA" oninput="checkPostcode(this.value)">
+        </div>
+      </div>
+      <div class="delivery-info" id="postcodeResult" style="margin-bottom:1rem;display:none"></div>
+      <div class="form-group">
+        <label class="form-label">Notes (optional)</label>
+        <input class="form-input" id="notes" placeholder="Gate code, access instructions...">
+      </div>
+      <div class="order-summary" id="orderSummary"></div>
+      <button class="submit-btn" onclick="submitOrder()">PLACE ORDER →</button>
+    </div>
+    <div id="successState" style="display:none">
+      <div class="success-state">
+        <div class="success-icon">✅</div>
+        <div class="success-title">Order Placed!</div>
+        <div class="success-sub" id="successMsg">We'll be in touch to confirm your delivery.</div>
+        <button onclick="closeModal();resetCart()" style="margin-top:1.5rem;background:var(--orange);color:white;border:none;padding:0.6rem 1.5rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const SHOP_LAT = 51.5583, SHOP_LNG = -1.7323;
+
+  const PRODUCTS = [
+    { id:'P001', name:'Calor Propane 13kg Cylinder', sku:'CAL-P13', category:'gas', emoji:'🟠', bg:'gas-bg', price:55.99 },
+    { id:'P002', name:'Calor Butane 15kg Cylinder', sku:'CAL-B15', category:'gas', emoji:'🔵', bg:'gas-bg', price:62.50 },
+    { id:'P003', name:'Patio Gas 5kg Propane', sku:'PAT-P5', category:'gas', emoji:'🔥', bg:'gas-bg', price:28.99 },
+    { id:'P004', name:'Welding Oxygen 9L', sku:'WLD-O2', category:'gas', emoji:'⚗️', bg:'gas-bg', price:34.00 },
+    { id:'P005', name:'Pool Chlorine Tablets 5kg', sku:'CHL-T5K', category:'pool', emoji:'💧', bg:'pool-bg', price:42.99 },
+    { id:'P006', name:'pH Minus Granules 5kg', sku:'PH-M5K', category:'pool', emoji:'🧪', bg:'pool-bg', price:18.50 },
+    { id:'P007', name:'pH Plus Powder 5kg', sku:'PH-P5K', category:'pool', emoji:'🔬', bg:'pool-bg', price:16.99 },
+    { id:'P008', name:'Algaecide 1L Concentrate', sku:'ALG-1L', category:'pool', emoji:'🌿', bg:'pool-bg', price:12.75 },
+  ];
+
+  const MOCK_CUSTOMERS = {
+    '07700900111': { name:'Sarah T.', address:'14 Oxford Rd', town:'Swindon', postcode:'SN1 3LU', specialPrices:{ P001:49.99, P005:38.50 } },
+    '07700900222': { name:'James P.', address:'7 Bath Rd', town:'Highworth', postcode:'SN6 7AA', specialPrices:{ P002:57.00, P006:15.99 } },
+  };
+
+  const DELIVERY_SCHEDULE = { 'Swindon':'Tuesday', 'Highworth':'Thursday', 'Wootton Bassett':'Wednesday', 'Wroughton':'Friday' };
+
+  let cart = [];
+  let activeFilter = 'all';
+  let specialPrices = {};
+  let loggedInCustomer = null;
+  let slideIndex = 0;
+  let orderType = 'Delivery';
+
+  function buildDots() {
+    const d = document.getElementById('dots');
+    [0,1,2].forEach(i => {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i===0?' active':'');
+      dot.onclick = () => goSlide(i);
+      d.appendChild(dot);
+    });
+  }
+  function goSlide(i) {
+    slideIndex = i;
+    document.getElementById('slides').style.transform = `translateX(-${i*100}%)`;
+    document.querySelectorAll('.dot').forEach((d,j) => d.className='dot'+(j===i?' active':''));
+  }
+  function autoSlide() { goSlide((slideIndex+1)%3); }
+  buildDots();
+  setInterval(autoSlide, 4000);
+
+  function filterCategory(cat) {
+    activeFilter = cat;
+    renderProducts();
+    document.getElementById('sectionTitle').textContent = cat==='gas' ? 'Gas Products' : 'Pool & Spa';
+    document.getElementById('sectionCount').textContent = PRODUCTS.filter(p=>p.category===cat).length + ' items';
+  }
+
+  function renderProducts() {
+    const grid = document.getElementById('productGrid');
+    const items = activeFilter==='all' ? PRODUCTS : PRODUCTS.filter(p=>p.category===activeFilter);
+    document.getElementById('sectionCount').textContent = items.length + ' items';
+    grid.innerHTML = items.map(p => {
+      const sp = specialPrices[p.id];
+      const priceHTML = sp
+        ? `<div><span class="price-standard" style="text-decoration:line-through;color:var(--muted);font-size:12px">£${p.price.toFixed(2)}</span><br><span class="price-special">£${sp.toFixed(2)}</span><span class="price-label">Your Member Price</span></div>`
+        : `<div><span class="price-standard">£${p.price.toFixed(2)}</span></div>`;
+      return `<div class="product-card">
+        <div class="product-img ${p.bg}">${p.emoji}</div>
+        <div class="product-body">
+          <div class="product-name">${p.name}</div>
+          <div class="product-sku">${p.sku}</div>
+          <div class="price-row">
+            ${priceHTML}
+            <button class="add-btn" onclick="addToCart('${p.id}')">+ Add</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function addToCart(productId) {
+    const p = PRODUCTS.find(x=>x.id===productId);
+    const price = specialPrices[productId] || p.price;
+    const existing = cart.find(x=>x.id===productId);
+    if (existing) { existing.qty++; existing.lineTotal = existing.qty * existing.price; }
+    else { cart.push({ id:p.id, name:p.name, emoji:p.emoji, price, qty:1, lineTotal:price, isSpecial:!!specialPrices[productId] }); }
+    renderCart(); showToast(`${p.emoji} ${p.name.split(' ').slice(0,2).join(' ')} added`);
+  }
+
+  function removeFromCart(id) { cart = cart.filter(x=>x.id!==id); renderCart(); }
+  function changeQty(id, delta) {
+    const item = cart.find(x=>x.id===id);
+    if (!item) return;
+    item.qty = Math.max(1, item.qty+delta);
+    item.lineTotal = item.qty * item.price;
+    renderCart();
+  }
+
+  function cartItemHTML(item) {
+    return `<div class="cart-item">
+      <div class="cart-item-icon">${item.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">£${item.price.toFixed(2)} each${item.isSpecial?' · 🏷️ Member':''}</div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <span class="cart-item-total">£${item.lineTotal.toFixed(2)}</span>
+        <button class="remove-btn" onclick="removeFromCart('${item.id}')">✕</button>
+      </div>
+    </div>`;
+  }
+
+  function getTotal() { return cart.reduce((s,i)=>s+i.lineTotal,0); }
+
+  function renderCart() {
+    const total = getTotal();
+    const count = cart.reduce((s,i)=>s+i.qty,0);
+    document.getElementById('cartBadge').textContent = count;
+    document.getElementById('sideItemCount').textContent = count + ' item' + (count!==1?'s':'');
+    const emptyHTML = '<div class="cart-empty">Your cart is empty.<br>Add some products!</div>';
+    const itemsHTML = cart.length ? '<div class="cart-items">' + cart.map(cartItemHTML).join('') + '</div>' : emptyHTML;
+    document.getElementById('sideCartBody').innerHTML = itemsHTML;
+    document.getElementById('drawerCartBody').innerHTML = cart.length ? cart.map(cartItemHTML).join('') : '<div class="cart-empty">Your cart is empty.</div>';
+    document.getElementById('sideCartFooter').style.display = cart.length ? 'block' : 'none';
+    document.getElementById('drawerCartFooter').style.display = cart.length ? 'block' : 'none';
+    document.getElementById('sideTotal').textContent = '£' + total.toFixed(2);
+    document.getElementById('drawerTotal').textContent = '£' + total.toFixed(2);
+    updateOrderSummary();
+  }
+
+  function handlePhoneLogin() {
+    const phone = document.getElementById('phoneInput').value.replace(/\s/g,'');
+    const customer = MOCK_CUSTOMERS[phone];
+    if (customer) {
+      loggedInCustomer = customer;
+      specialPrices = customer.specialPrices;
+      document.getElementById('memberBadge').classList.add('show');
+      document.getElementById('memberName').textContent = `${customer.name} — Member Prices Active`;
+      document.getElementById('checkoutPhone').value = phone;
+      document.getElementById('address').value = customer.address;
+      document.getElementById('town').value = customer.town;
+      document.getElementById('postcode').value = customer.postcode;
+      checkPostcode(customer.postcode);
+      renderProducts();
+      showToast(`Welcome back, ${customer.name.split(' ')[0]}! 🎉 Member prices applied.`);
+    } else {
+      specialPrices = {};
+      loggedInCustomer = null;
+      document.getElementById('memberBadge').classList.remove('show');
+      renderProducts();
+      showToast('No member account found. Standard prices shown.');
+    }
+    cart = cart.map(item => {
+      const sp = specialPrices[item.id];
+      const p = PRODUCTS.find(x=>x.id===item.id);
+      item.price = sp || p.price;
+      item.lineTotal = item.qty * item.price;
+      item.isSpecial = !!sp;
+      return item;
+    });
+    renderCart();
+  }
+
+  function degToRad(d) { return d * Math.PI / 180; }
+  function haversineKm(lat1,lon1,lat2,lon2) {
+    const R=6371, dLat=degToRad(lat2-lat1), dLon=degToRad(lon2-lon1);
+    const a=Math.sin(dLat/2)**2+Math.cos(degToRad(lat1))*Math.cos(degToRad(lat2))*Math.sin(dLon/2)**2;
+    return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+  }
+
+  const POSTCODE_COORDS = {
+    'SN1':{ lat:51.558, lng:-1.781 }, 'SN2':{ lat:51.573, lng:-1.771 },
+    'SN3':{ lat:51.547, lng:-1.746 }, 'SN4':{ lat:51.519, lng:-1.802 },
+    'SN5':{ lat:51.568, lng:-1.820 }, 'SN6':{ lat:51.632, lng:-1.713 },
+    'SN25':{ lat:51.589, lng:-1.792 }
+  };
+
+  function checkPostcode(pc) {
+    const clean = pc.trim().toUpperCase();
+    const area = clean.split(' ')[0] || clean.substring(0,3);
+    const coords = POSTCODE_COORDS[area];
+    const el = document.getElementById('postcodeResult');
+    const di = document.getElementById('deliveryInfo'), ddi = document.getElementById('drawerDeliveryInfo');
+    if (!coords || clean.length < 5) { el.style.display='none'; return; }
+    const km = haversineKm(SHOP_LAT,SHOP_LNG,coords.lat,coords.lng);
+    const miles = km * 0.621371;
+    const within = miles <= 10;
+    orderType = within ? 'Delivery' : 'Collection';
+    document.getElementById('pillDelivery').className = 'pill' + (within?' active':'');
+    document.getElementById('pillCollection').className = 'pill' + (!within?' active':'');
+    const town = document.getElementById('town').value || '';
+    const nextDay = DELIVERY_SCHEDULE[town] || 'Tuesday';
+    const msg = within
+      ? `✅ ${miles.toFixed(1)} miles away — Free delivery! Next delivery to ${town||'your area'}: <strong>${nextDay}</strong>`
+      : `📦 ${miles.toFixed(1)} miles away — outside delivery zone. Please collect from Swindon SN3 4PN.`;
+    el.innerHTML = msg; el.style.display='block';
+    const short = within ? `🚚 Next delivery to ${town||'you'}: ${nextDay}` : `🏪 Collection only (${miles.toFixed(1)} mi from shop)`;
+    if (di) di.textContent = short;
+    if (ddi) ddi.textContent = short;
+  }
+
+  function setOrderType(t) {
+    orderType = t;
+    document.getElementById('pillDelivery').className = 'pill' + (t==='Delivery'?' active':'');
+    document.getElementById('pillCollection').className = 'pill' + (t==='Collection'?' active':'');
+  }
+
+  function updateOrderSummary() {
+    const os = document.getElementById('orderSummary');
+    if (!os) return;
+    const total = getTotal();
+    if (!cart.length) { os.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center">No items in cart</div>'; return; }
+    const rows = cart.map(i=>`<div class="order-row"><span>${i.emoji} ${i.name.split(' ').slice(0,3).join(' ')} ×${i.qty}</span><span>£${i.lineTotal.toFixed(2)}</span></div>`).join('');
+    os.innerHTML = rows + `<div class="order-row total"><span>Total</span><span>£${total.toFixed(2)}</span></div>`;
+  }
+
+  function openModal() {
+    document.getElementById('modalOverlay').classList.add('open');
+    updateOrderSummary();
+    const p = document.getElementById('phoneInput').value;
+    if (p) document.getElementById('checkoutPhone').value = p;
+  }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); document.getElementById('successState').style.display='none'; document.getElementById('checkoutForm').style.display='block'; }
+
+  function submitOrder() {
+    const phone = document.getElementById('checkoutPhone').value;
+    const fname = document.getElementById('fname').value;
+    const addr = document.getElementById('address').value;
+    if (!cart.length) { showToast('Add items to your cart first!'); return; }
+    if (!phone) { showToast('Please enter your phone number'); return; }
+    const town = document.getElementById('town').value || 'Swindon';
+    const nextDay = DELIVERY_SCHEDULE[town] || 'Tuesday';
+    document.getElementById('checkoutForm').style.display='none';
+    document.getElementById('successState').style.display='block';
+    const msg = orderType==='Delivery'
+      ? `Your order will be delivered on ${nextDay}. We'll call ${phone} to confirm.`
+      : `Your order is ready for collection at our Swindon store (SN3 4PN).`;
+    document.getElementById('successMsg').textContent = msg;
+  }
+
+  function resetCart() { cart=[]; specialPrices={}; renderCart(); }
+
+  function toggleDrawer() {
+    document.getElementById('cartDrawer').classList.toggle('open');
+    document.getElementById('cartOverlay').classList.toggle('open');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 3200);
+  }
+
+  renderProducts();
+  renderCart();
+</script>

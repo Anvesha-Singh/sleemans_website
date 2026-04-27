@@ -1,36 +1,11 @@
 import React from 'react';
-import { DELIVERY_COVERAGE, STORE_INFO } from '../constants';
+import { STORE_INFO } from '../constants';
+import { CYLINDER_C1_CODE, GAS_EXCHANGE_BRANDS } from '../lib/gasExchange';
 
-export default function CartSidebar({ cart, updateQty, removeFromCart, isOpen, toggleDrawer }) {
-  const [postcodeInput, setPostcodeInput] = React.useState('');
+export default function CartSidebar({ cart, updateQty, removeFromCart, updateExchangeChoice, isOpen, toggleDrawer }) {
   const [showNextSteps, setShowNextSteps] = React.useState(false);
-  const [showEligibility, setShowEligibility] = React.useState(false);
 
   const total = cart.reduce((s, i) => s + i.lineTotal, 0);
-  const hasGas = cart.some((item) => item.category === 'gas');
-  const hasPool = cart.some((item) => item.category === 'pool');
-  const isMixed = hasGas && hasPool;
-
-  React.useEffect(() => {
-    if (!showNextSteps) {
-      setShowEligibility(false);
-    }
-  }, [showNextSteps]);
-
-  const postcodeStatus = React.useMemo(() => {
-    const value = postcodeInput.trim().toUpperCase();
-    if (!value) {
-      return null;
-    }
-
-    const prefix = value.split(' ')[0];
-    const isSupported = DELIVERY_COVERAGE.supportedPrefixes.includes(prefix);
-    return {
-      prefix,
-      isSupported,
-      note: DELIVERY_COVERAGE.notesByPrefix[prefix],
-    };
-  }, [postcodeInput]);
 
   const cartContent = (
     <div className="flex flex-col h-full bg-white">
@@ -46,43 +21,103 @@ export default function CartSidebar({ cart, updateQty, removeFromCart, isOpen, t
             <div>
               <h3 className="font-display text-2xl font-bold text-ink mb-2">Build your estimate</h3>
               <p className="text-sm text-slate-500 mb-4">Add products to instantly see your estimated spend.</p>
-              <ul className="text-sm text-left space-y-2 text-slate-600 bg-slate-50 p-4 rounded-xl">
-                <li>1. Compare gas and pool product costs</li>
-                <li>2. Check delivery availability by postcode</li>
-                <li>3. Call to place your delivery or collection order</li>
-              </ul>
             </div>
             <p className="text-xs text-sky-dark font-medium bg-sky-50 px-4 py-2 rounded-full">Your item list appears here after selecting products.</p>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
             {cart.map((item) => (
-              <div key={item.id} className="flex gap-3 py-2 border-b border-slate-100 items-start">
-                <div className="text-[11px] shrink-0 rounded-md bg-slate-100 px-2 py-1 font-semibold uppercase">{item.category}</div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-[13px] font-medium leading-tight">{item.name}</div>
-                  <div className="text-xs text-slate-500 mt-0.5">£{item.price.toFixed(2)} each</div>
-                  <div className="flex items-center gap-1.5 mt-2">
-                    <button onClick={() => updateQty(item.id, -1)} className="w-6 h-6 rounded border border-slate-200 flex items-center justify-center">−</button>
-                    <span className="text-[13px] font-medium w-5 text-center">{item.qty}</span>
-                    <button onClick={() => updateQty(item.id, 1)} className="w-6 h-6 rounded border border-slate-200 flex items-center justify-center">+</button>
+              item.isLinkedDeposit ? (
+                <div key={item.id} className="ml-5 rounded-xl border border-dashed border-amber-200 bg-amber-50/70 p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-700">Cylinder added automatically</div>
+                      <div className="mt-1 text-sm font-semibold text-ink">{item.name}</div>
+                      <div className="mt-1 text-xs text-slate-600">{item.exchangeNote}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Qty</div>
+                      <div className="text-sm font-bold text-ink">{item.qty}</div>
+                    </div>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 text-sm font-semibold text-slate-700">
+                    <span>{Number(item.price || 0) > 0 ? `£${item.price.toFixed(2)} each` : 'Price on request'}</span>
+                    <span>{Number(item.lineTotal || 0) > 0 ? `£${item.lineTotal.toFixed(2)}` : ''}</span>
                   </div>
                 </div>
-                <div className="flex flex-col items-end gap-1">
-                  <span className="text-[13px] font-medium">£{item.lineTotal.toFixed(2)}</span>
-                  <button onClick={() => removeFromCart(item.id)} className="text-slate-400 hover:text-red-500">✕</button>
-                </div>
-              </div>
-            ))}
+              ) : (
+                <div key={item.id} className="rounded-2xl border border-slate-100 p-3">
+                  <div className="flex gap-3 items-start">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[13px] font-medium leading-tight">{item.name}</div>
+                      <div className="text-xs text-slate-500 mt-0.5">{Number(item.price || 0) > 0 ? `£${item.price.toFixed(2)} each` : 'Price on request'}</div>
+                      <div className="flex items-center gap-1.5 mt-2">
+                        <button onClick={() => updateQty(item.id, -1)} className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center">−</button>
+                        <span className="text-[13px] font-medium w-5 text-center">{item.qty}</span>
+                        <button onClick={() => updateQty(item.id, 1)} className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center">+</button>
+                      </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="text-xs font-bold uppercase tracking-[0.15em] text-slate-500">Cart type</div>
-              <div className="mt-1 text-sm font-semibold text-slate-700">
-                {hasGas && !hasPool && 'Gas bottle products'}
-                {!hasGas && hasPool && 'Pool products'}
-                {isMixed && 'Mixed cart (gas + pool products)'}
-              </div>
-            </div>
+                      {(item.segment || item.category) === 'gas' && item.productCode !== CYLINDER_C1_CODE && (
+                        <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Bottle exchange</div>
+                          <p className="mt-1 text-xs text-slate-600">Do you have a bottle to exchange?</p>
+
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => updateExchangeChoice(item.id, { exchangeChoice: 'yes', exchangeBrand: item.exchangeBrand || '' })}
+                              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${item.exchangeChoice === 'yes' ? 'bg-ink text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}
+                            >
+                              Yes, I have a bottle
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => updateExchangeChoice(item.id, { exchangeChoice: 'no', exchangeBrand: '' })}
+                              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${item.exchangeChoice !== 'yes' ? 'bg-ink text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}
+                            >
+                              No exchange bottle
+                            </button>
+                          </div>
+
+                          {item.exchangeChoice === 'yes' && (
+                            <div className="mt-2">
+                              <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                                Bottle brand
+                              </label>
+                              <select
+                                value={item.exchangeBrand || ''}
+                                onChange={(event) => updateExchangeChoice(item.id, { exchangeChoice: 'yes', exchangeBrand: event.target.value })}
+                                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-sky-dark"
+                              >
+                                <option value="">Please select a brand</option>
+                                {GAS_EXCHANGE_BRANDS.map((brand) => (
+                                  <option key={brand} value={brand}>
+                                    {brand}
+                                  </option>
+                                ))}
+                              </select>
+                              {item.exchangeBrand ? (
+                                <div className="mt-2 rounded-xl bg-green-50 px-3 py-2 text-xs font-semibold text-green-800">
+                                  Exchange confirmed for {item.exchangeBrand}.
+                                </div>
+                              ) : (
+                                <div className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                                  Select a brand to confirm the exchange.
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                      <span className="text-[13px] font-medium">{Number(item.lineTotal || 0) > 0 ? `£${item.lineTotal.toFixed(2)}` : 'Price on request'}</span>
+                      <button onClick={() => removeFromCart(item.id)} className="text-slate-400 hover:text-red-500">✕</button>
+                    </div>
+                  </div>
+                </div>
+              )
+            ))}
           </div>
         )}
       </div>
@@ -103,55 +138,10 @@ export default function CartSidebar({ cart, updateQty, removeFromCart, isOpen, t
 
           {showNextSteps && (
             <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-              {(hasGas || isMixed) && (
-                <button
-                  onClick={() => setShowEligibility((prev) => !prev)}
-                  className="w-full rounded-lg bg-ink py-2 text-sm font-bold text-white hover:bg-slate-900"
-                >
-                  {showEligibility ? 'Hide eligibility checker' : 'Check eligibility for delivery'}
-                </button>
-              )}
-
-              {showEligibility && (hasGas || isMixed) && (
-                <div className="mt-2 rounded-lg border border-slate-200 bg-white p-2">
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-500">
-                    Postcode prefix
-                  </label>
-                  <input
-                    value={postcodeInput}
-                    onChange={(event) => setPostcodeInput(event.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase outline-none focus:border-sky-dark"
-                    placeholder="e.g. SN3"
-                  />
-                  {postcodeStatus && (
-                    <div className={`mt-2 rounded-lg p-2 text-xs ${postcodeStatus.isSupported ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
-                      {postcodeStatus.isSupported
-                        ? `Delivery is available for ${postcodeStatus.prefix}.`
-                        : `Delivery is not currently listed for ${postcodeStatus.prefix}.`}
-                      {postcodeStatus.note ? ` ${postcodeStatus.note}` : ''}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {isMixed && (
-                <div className="mt-2 rounded-lg bg-amber-50 p-2 text-xs font-semibold text-amber-800">
-                  We only deliver gas bottles. Pool products must be collected in store.
-                </div>
-              )}
-
-              {!hasGas && hasPool && (
-                <div className="mt-2 rounded-lg bg-sky-50 p-2 text-xs font-semibold text-sky-800">
-                  Pool products are collection only.
-                </div>
-              )}
-
               <div className="mt-2 font-semibold text-ink">Store details</div>
-              {(hasGas || isMixed) && (
-                <a href={`tel:${STORE_INFO.phoneLink}`} className="mt-1 block font-bold text-sky-dark underline">
-                  {STORE_INFO.phoneDisplay}
-                </a>
-              )}
+              <a href={`tel:${STORE_INFO.phoneLink}`} className="mt-1 block font-bold text-sky-dark underline">
+                {STORE_INFO.phoneDisplay}
+              </a>
               <div className="mt-1">{STORE_INFO.address}</div>
               <div className="mt-2 text-xs uppercase tracking-wide text-slate-500">Store opening times</div>
               {STORE_INFO.openingHours.map((line) => (

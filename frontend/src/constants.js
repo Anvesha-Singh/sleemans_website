@@ -1,17 +1,17 @@
 // src/constants.js
 
 export const STORE_INFO = {
-  name: 'Sleemans Group',
-  shortName: 'Sleemans',
-  tagline: 'Local gas bottles, pool essentials, and practical buying guides.',
-  address: 'Sleemans Group, Swindon, SN3 4PN',
-  phoneDisplay: '01793 000000',
-  phoneLink: '+441793000000',
-  email: 'orders@sleemansgroup.co.uk',
+  name: 'Sleemans',
+  shortName: 'Sleemans Gas',
+  tagline: 'Local gas bottles, pool and spa care products, with practical buying advice.',
+  address: '154 Swindon Rd,\nSwindon - SN3 4PN',
+  mapsDirectionsLink: 'https://www.google.com/maps/dir/?api=1&destination=Sleemans+Group+Swindon+SN3+4PN',
+  phoneDisplay: '01793 822087',
+  phoneLink: '+441793822087',
+  email: 'info@sleemans.co.uk',
   openingHours: [
-    'Mon-Fri: 08:00 - 17:30',
-    'Saturday: 08:30 - 16:00',
-    'Sunday: Closed',
+    'Mon-Sat: 08:30 - 18:30',
+    'Sunday: 10:00 - 16:00',
   ],
 };
 
@@ -49,104 +49,15 @@ export const OFFER_BANNERS = [
 ];
 
 export const HOMEPAGE_BENEFITS = [
-  'Free local delivery on eligible gas bottle orders',
-  'Best price in town for key gas and pool essentials',
-  'Friendly guidance for first-time and returning buyers',
+  'Family run independent serving our local community.',
+  'THE best prices in town across gas, pool, and spa essentials.',
+  'FREE same day delivery*.',
 ];
-
-export const DELIVERY_COVERAGE = {
-  supportedPrefixes: ['SN1', 'SN2', 'SN3', 'SN4', 'SN5', 'SN6', 'SN25', 'GL7'],
-  notesByPrefix: {
-    SN1: 'Swindon central delivery window is usually Tue/Fri.',
-    SN2: 'North Swindon rounds are usually Tue/Fri.',
-    SN3: 'East Swindon same-week slots are commonly available.',
-    SN4: 'West Swindon and Wroughton are usually midweek.',
-    SN5: 'West Swindon rounds are usually midweek.',
-    SN6: 'Highworth and nearby villages are usually Thu.',
-    SN25: 'Orbital area rounds are usually Tue/Fri.',
-    GL7: 'Cirencester fringe delivery available on selected days.',
-  },
-};
 
 export const PRODUCT_CATEGORIES = [
   { id: 'all', label: 'All Products' },
   { id: 'gas', label: 'Gas Bottles' },
   { id: 'pool', label: 'Pool Care' },
-];
-
-export const PRODUCTS = [
-  {
-    id: 'PATIO-5KG',
-    name: '5kg Patio Gaslight Cylinder',
-    category: 'gas',
-    price: 42.0,
-    imageUrl: 'https://images.unsplash.com/photo-1517486430290-35657bdcef51?auto=format&fit=crop&w=900&q=80',
-    description: 'Compact patio bottle for smaller heaters and short BBQ sessions.',
-    uses: 'Small patio heaters, compact BBQ setups, occasional outdoor use.',
-  },
-  {
-    id: 'PROPANE-13KG',
-    name: '13kg Propane Cylinder',
-    category: 'gas',
-    price: 61.5,
-    imageUrl: 'https://images.unsplash.com/photo-1520095972714-909e91b038e5?auto=format&fit=crop&w=900&q=80',
-    description: 'Popular high-capacity cylinder for frequent patio heater usage.',
-    uses: 'Large patio heaters, seasonal outdoor cooking, frequent use households.',
-  },
-  {
-    id: 'BUTANE-15KG',
-    name: '15kg Butane Cylinder',
-    category: 'gas',
-    price: 57.0,
-    imageUrl: 'https://images.unsplash.com/photo-1505253216365-6d67cbbb89c8?auto=format&fit=crop&w=900&q=80',
-    description: 'Steady butane option suited to selected indoor-compatible setups.',
-    uses: 'Indoor-compatible appliances and steady medium-output demand.',
-  },
-  {
-    id: 'PROPANE-19KG',
-    name: '19kg Propane Cylinder',
-    category: 'gas',
-    price: 83.0,
-    imageUrl: 'https://images.unsplash.com/photo-1509395176047-4a66953fd231?auto=format&fit=crop&w=900&q=80',
-    description: 'Longer-running propane choice for heavier commercial-style demand.',
-    uses: 'Frequent all-weather use and higher draw appliances.',
-  },
-  {
-    id: 'POOL-CHLORINE-5L',
-    name: 'Pool Chlorine Liquid 5L',
-    category: 'pool',
-    price: 18.5,
-    imageUrl: 'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?auto=format&fit=crop&w=900&q=80',
-    description: 'Routine sanitiser for daily pool water quality management.',
-    uses: 'Daily chlorine maintenance and algae prevention routines.',
-  },
-  {
-    id: 'POOL-PH-PLUS-2KG',
-    name: 'pH Plus Granules 2kg',
-    category: 'pool',
-    price: 13.0,
-    imageUrl: 'https://images.unsplash.com/photo-1559599238-308793637427?auto=format&fit=crop&w=900&q=80',
-    description: 'Raises low pH to help keep treatment chemicals effective.',
-    uses: 'Balancing acidic pool water for better swimmer comfort.',
-  },
-  {
-    id: 'POOL-STARTER-KIT',
-    name: 'Pool Starter Care Kit',
-    category: 'pool',
-    price: 49.0,
-    imageUrl: 'https://images.unsplash.com/photo-1575429198097-0414ec08e8cd?auto=format&fit=crop&w=900&q=80',
-    description: 'Starter bundle for new pool owners beginning weekly treatment.',
-    uses: 'New pool setup, weekly balancing, and treatment basics.',
-  },
-  {
-    id: 'POOL-FILTER-SAND-25KG',
-    name: 'Filter Sand 25kg Bag',
-    category: 'pool',
-    price: 16.0,
-    imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
-    description: 'Replacement media to support clear circulation and filtration.',
-    uses: 'Seasonal filter maintenance and circulation refresh cycles.',
-  },
 ];
 
 export const GAS_GUIDES = [
